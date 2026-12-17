@@ -5,10 +5,8 @@ AI analyst prototype for AML investigations, using Hindsight Cloud for persisten
 ## Windows 11 quick start
 
 1. Install Python 3.10+ and ensure the Python launcher (`py`) is available.
-2. Extract this ZIP.
-3. Double-click `run.bat`.
-4. In the Notepad window, add your **new** Hindsight key after `HINDSIGHT_API_KEY=`.
-5. Save and close Notepad. The launcher creates a virtual environment, installs requirements, and starts Streamlit.
+2. Double-click `run.bat`.
+3. The launcher creates a virtual environment, installs requirements, and starts Streamlit.
 
 The app uses `https://api.hindsight.ai` by default and the bank ID `h4h`.
 The Hindsight CLI is not required; this prototype calls the HTTP API directly.
@@ -30,9 +28,3 @@ The Hindsight CLI is not required; this prototype calls the HTTP API directly.
 - CSV uploads are decoded as text; this is not a structured CSV transaction parser.
 
 Shared identifiers are leads for investigation, not proof of wrongdoing.
-
-## Before submitting
-
-- Never include `.env`, `cases.json`, or `.venv/` in the submission.
-- Keep API keys out of source control and screenshots.
-- The included `.gitignore` excludes these local files.
