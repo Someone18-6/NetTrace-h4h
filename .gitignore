@@ -1,0 +1,4 @@
+.env
+cases.json
+.venv/
+__pycache__/
