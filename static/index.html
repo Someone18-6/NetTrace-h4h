@@ -1,0 +1,229 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NetTrace</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/force-graph"></script>
+<style>
+:root{--bg:#f2f5f7;--ink:#0f1c26;--mute:#5d707e;--line:#dde5eb;--red:#e0482f;--blue:#0e8a8c;--navy:#0a1620;--ok:#2a9d68;--acc:#0e8a8c}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;font:14px/1.5 'Manrope',sans-serif;color:var(--ink);background:var(--bg);display:grid;grid-template-columns:224px 1fr}
+nav{background:var(--navy);color:#cfdbe3;display:flex;flex-direction:column;padding:18px 0;min-height:0}.brand{padding:0 20px 20px;font:600 24px 'Sora',sans-serif;color:#fff}.brand small{display:block;font:400 12px 'Manrope';color:#8fa3b2}
+nav a{display:block;padding:10px 20px;color:#cfdbe3;text-decoration:none;border-left:3px solid transparent;font-weight:500}nav a:hover{background:#0f2433}nav a.on{background:#10283a;border-color:#2fd0d2;color:#fff}
+.nst{margin-top:auto;padding:0 16px;display:flex;flex-direction:column;gap:6px}.chip{display:flex;align-items:center;gap:8px;border:1px solid #2c4256;border-radius:6px;padding:4px 10px;font-size:12px}.chip i{width:8px;height:8px;border-radius:50%;background:#7a8b97}.chip.ok i{background:#43b56f}.chip.bad i{background:#e5533d}
+#pages{min-width:0;height:100vh;overflow:hidden}.page{display:none;height:100%}.page.on{display:block}
+.inv{display:grid;grid-template-columns:var(--lw,560px) 7px 1fr;height:100%}.inv.col{--lw:0px}.inv.col .lp{display:none}#split{background:var(--line);cursor:col-resize;transition:background .15s}#split:hover{background:var(--acc)}.lp{background:#f7f9fa;border-right:1px solid var(--line);overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.tabs{display:flex;border-bottom:1px solid var(--line)}.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 14px;font-weight:600;color:var(--mute)}.tabs button.on{color:var(--ink);border-color:var(--acc)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 1px 2px rgba(15,28,38,.04)}h2{font:600 17px 'Sora',sans-serif;margin:0 0 8px;display:flex;align-items:center;gap:8px}h3{font:600 12px 'Manrope';margin:14px 0 6px;color:var(--mute)}
+textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:4px;padding:9px 10px;font:inherit;background:#fbfcfd}textarea{height:110px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+button{font:500 13px 'Manrope';border:1px solid var(--ink);background:#fff;color:var(--ink);padding:7px 13px;border-radius:4px;cursor:pointer}button:hover{background:#eef2f5}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}button.p:hover{background:#0b7274}button.r{background:var(--red);border-color:var(--red);color:#fff}button:disabled{opacity:.5;cursor:wait}button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden;margin-left:auto}.seg button{border:0;border-radius:0}.seg button.on{background:var(--acc);color:#fff}.seg{border-color:var(--acc)}
+.msg{font-size:13px;color:var(--mute);min-height:18px}.msg.err{color:var(--red)}
+.res{border-left:4px solid var(--mute)}.res.high{border-color:var(--red)}.res.medium{border-color:#b7791f}.res.low{border-color:var(--ok)}
+.pill{padding:1px 10px;border-radius:99px;color:#fff;font:600 12px 'Manrope';text-transform:capitalize;background:var(--mute)}.pill.high{background:var(--red)}.pill.medium{background:#b7791f}.pill.low{background:var(--ok)}
+.meter{height:6px;background:#e4eaee;border-radius:3px;margin:6px 0 10px}.meter b{display:block;height:100%;border-radius:3px;background:var(--ink)}
+.link{border-left:3px solid var(--red);background:#fbf3f1;padding:8px 10px;margin:6px 0;border-radius:0 4px 4px 0}.link small{display:block;color:var(--mute)}.link.g{border-color:var(--blue);background:#f0f5f9}
+.ringcard{background:var(--navy);color:#fff;border-radius:6px;padding:12px 14px}.ringcard b{font:600 17px 'Sora',sans-serif}.ringcard small{color:#9fb3c2;display:block;margin:2px 0 8px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}.tag{background:#eef2f5;border:1px solid var(--line);border-radius:4px;padding:1px 8px;font-size:12px}.ringcard .tag{background:#1d3347;border-color:#2c4256;color:#dfe8ee}
+.flag{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}.flag span{flex:1}.flag button{padding:3px 9px}
+.cmp{display:grid;grid-template-columns:90px 1fr 1fr;gap:2px 10px;font-size:13px;margin:8px 0;background:#f1f5f8;padding:8px 10px;border-radius:4px}.cmp .h{color:var(--mute);font-size:12px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--mute)}.mem{font-size:12px;color:var(--mute);border-bottom:1px solid var(--line);padding:5px 0}
+.li{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:6px;padding:9px 12px;margin-bottom:8px}.li:hover,.li.on{border-color:var(--red);background:#fdf6f4}.li b{font-weight:600}.li small{display:block;color:var(--mute)}
+.gw{position:relative;min-width:0;overflow:hidden;background:#0c1822}#graph{position:absolute;inset:0}
+.ov{position:absolute;background:rgba(10,22,32,.88);backdrop-filter:blur(6px);color:#d4e2ec;border:1px solid #1f3446;border-radius:10px;padding:9px 13px;font-size:12px}
+.ov.t{left:14px;top:14px}.ov.t b{font:600 15px 'Sora',sans-serif;display:block}.ov.l{left:14px;bottom:76px;max-width:560px;line-height:1.9}
+.ov.tl{left:14px;right:84px;bottom:14px;display:flex;gap:8px;align-items:center}.ov.tl input{flex:1;accent-color:#ff5a42}.ib{display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:8px}
+.ov.d{right:14px;top:14px;width:290px;max-height:calc(100% - 100px);overflow:auto;display:none;font-size:13px}.ov.d h4{font:600 17px 'Sora',sans-serif;margin:0}.ov.d .x{float:right;padding:0 8px}.ov.d .cs{border-top:1px solid var(--line);padding:6px 0;font-size:12px}
+.k{display:inline-block;width:10px;height:10px;margin:0 5px 0 8px;vertical-align:-1px}.k:first-child{margin-left:0}
+#empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);pointer-events:none}#empty div{max-width:300px}#empty b{font:600 20px 'Sora',sans-serif;color:var(--ink);display:block;margin-bottom:4px}
+.mp{padding:28px 32px;overflow:auto;height:100%}.mp h1{font:600 28px 'Sora',sans-serif;margin:0}.mp>p{color:var(--mute);margin:2px 0 18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.stat{background:#fff;border:1px solid var(--line);border-radius:6px;padding:12px 14px}.stat b{font:600 28px 'Sora',sans-serif;display:block}.stat span{color:var(--mute);font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--mute);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}td{padding:7px 8px;border-bottom:1px solid #edf1f4;vertical-align:top}tr.c{cursor:pointer}tr.c:hover{background:#fdf6f4}
+.bar{height:6px;background:#e4eaee;border-radius:3px;margin-top:8px}.bar b{display:block;height:100%;background:var(--red);border-radius:3px;width:0}
+#fab{position:fixed;right:24px;bottom:24px;width:56px;height:56px;border-radius:50%;background:var(--red);border:0;box-shadow:0 6px 18px rgba(16,32,45,.3);display:grid;place-items:center;padding:0;z-index:20}#fab:hover{background:#a9281a}
+#chat{position:fixed;right:24px;bottom:92px;width:370px;height:500px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 34px rgba(16,32,45,.28);display:none;flex-direction:column;z-index:20;overflow:hidden}#chat.on{display:flex}
+#chat header{background:var(--navy);color:#fff;padding:12px 14px;display:flex;align-items:center}#chat header b{font:600 16px 'Sora',sans-serif}#chat header small{display:block;color:#9fb3c2;font-size:11px}#chat header button{margin-left:auto;background:none;border:0;color:#fff;font-size:18px}
+#msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f7f9fa}.b{max-width:86%;padding:8px 11px;border-radius:10px;white-space:pre-wrap;font-size:13px}.b.u{align-self:flex-end;background:var(--ink);color:#fff}.b.a{align-self:flex-start;background:#fff;border:1px solid var(--line)}
+.sug{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px;background:#f7f9fa}.sug button{font-size:12px;padding:3px 9px;border-radius:99px}.cin{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}.cin input{flex:1}
+.bdg{background:var(--red);color:#fff;border-radius:99px;font-size:11px;padding:0 7px;margin-left:8px}.lc{display:flex;align-items:flex-end;gap:5px;height:140px}.lc div{flex:1;text-align:center;font-size:11px;color:var(--mute)}.lc i{display:block;background:var(--red);border-radius:3px 3px 0 0;margin:2px auto 3px;width:70%;min-height:2px}.al{border-left:3px solid var(--red);background:#fbf3f1;padding:8px 10px;margin:6px 0;border-radius:0 4px 4px 0;cursor:pointer}.note{background:#eef5ee;border-left:3px solid var(--ok);padding:8px 10px;margin:10px 0;border-radius:0 4px 4px 0;font-size:13px}
+#empty{color:#8fa8b9}#empty b{color:#e8f1f6}.ov .tag{background:#16303f;border-color:#244257;color:#d4e2ec}.ov button{background:#16303f;color:#d4e2ec;border-color:#2c4a60}.ov button:hover{background:#1d3d51}.ov .msg{color:#8fa8b9}.ov .cs{border-color:#1f3446}.ov.d h4{color:#fff}.ov.t b{color:#fff}.ov h3{color:#8fa8b9}
+#p-memory{overflow:auto}.mp{max-width:1080px;margin:0 auto;padding:36px 40px 60px;height:auto;overflow:visible}.mh{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:26px;flex-wrap:wrap}.mh h1{margin:0}.mh p{margin:2px 0 0;color:var(--mute)}
+.mtabs{display:flex;gap:4px;background:#e4eaee;border-radius:10px;padding:4px}.mtabs button{border:0;background:none;border-radius:7px;padding:8px 16px;font-weight:600;color:var(--mute)}.mtabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,28,38,.14)}
+.mpane .card.wide{margin-bottom:22px}.ch{margin-bottom:16px}.ch h2{margin:0}.ch p{margin:2px 0 0;color:var(--mute);font-size:13px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.step{display:flex;gap:12px}.step>b{width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;flex:none}
+.stat{padding:20px 22px}.stat b{font-size:36px}.stats{gap:16px;margin-bottom:22px}.lc{height:200px}th{padding:10px}td{padding:13px 10px}.mpane .mem{padding:9px 0;font-size:13px}
+.lp{padding:20px 22px;gap:16px}textarea{height:96px}.rt{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:14px 0 12px}.rt button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:7px 12px;font-weight:600;color:var(--mute)}.rt button.on{color:var(--ink);border-color:var(--acc)}.rt i{font-style:normal;background:var(--bg);border-radius:99px;padding:0 7px;margin-left:6px;font-size:11px}
+.rb{background:var(--navy);color:#fff;border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.rb small{color:#9fb3c2;flex:1;min-width:150px}.rb button{background:#16303f;color:#fff;border-color:#2c4a60}.rp p{margin:0 0 8px}
+@media(max-width:1000px){body{grid-template-columns:1fr}nav{display:none}.inv{grid-template-columns:1fr}#split{display:none}.gw{height:70vh}#pages{overflow:auto;height:auto}}
+</style></head><body>
+<nav><div class="brand">NetTrace<small>Case memory for investigators</small></div>
+ <a href="#/investigate" data-p="investigate">Investigate</a><a href="#/memory" data-p="memory">Case memory<span id="bdg"></span></a>
+ <div class="nst"><span class="chip" id="c-h"><i></i>Hindsight</span><span class="chip" id="c-g"><i></i>Groq</span><span class="chip" id="c-b"><i></i>Band</span></div></nav>
+<div id="pages">
+<section class="page" id="p-investigate"><div class="inv">
+ <div class="lp"><div class="tabs"><button id="t-new" class="on" onclick="tab('new')">New case</button><button id="t-list" onclick="tab('list')">Existing cases <span id="cn"></span></button></div>
+  <div id="v-new"><section class="card"><h2>Describe the case</h2><textarea id="txt" placeholder="Paste a suspicious activity report narrative, or load the demo case"></textarea>
+   <div class="row"><button onclick="guided()">Guided demo</button><button onclick="demo()">Load Case 15</button><button class="p" id="go" onclick="run()">Analyze</button><button class="r" id="cmpb" onclick="run(true)">Compare memory on vs off</button></div>
+   <div class="row"><span class="msg" id="st"></span><div class="seg" role="group" aria-label="Memory"><button id="m1" class="on" onclick="setMem(true)">Memory on</button><button id="m0" onclick="setMem(false)">Memory off</button></div></div></section><div id="out" style="margin-top:14px"></div></div>
+  <div id="v-list" style="display:none"><input type="text" id="lq" placeholder="Search cases, entities, outcomes" oninput="renderList()" style="margin-bottom:10px"><div id="cdet"></div><div id="list"></div></div></div>
+ <div id="split" role="separator" aria-label="Resize panel"></div>
+ <div class="gw"><div id="graph"></div>
+  <div class="ov t"><b>Entity network</b><span id="gs">No cases yet</span><br><button id="ptog" onclick="togglePanel()" style="margin-top:6px;padding:3px 10px">Hide panel</button></div>
+  <div class="ov l"><span style="background:#dbe7ef;border-radius:50%" class="k"></span>Case<span class="k" style="background:#4cc2e8;border-radius:50%"></span>Person<span class="k" style="background:#f0a64a"></span>Company<span class="k" style="background:#9fb4c4;transform:rotate(45deg)"></span>Account<span class="k" style="background:#5fd18a;clip-path:polygon(50% 0,100% 100%,0 100%)"></span>Address<span class="k" style="background:#c78be0;border-radius:50%"></span>Phone<span class="k" style="background:#f2d058;border-radius:50%"></span>Agent<br><span class="k" style="border:2px solid #ff5a42;border-radius:50%;background:transparent;margin-left:0"></span>Red ring = seen in 2+ cases. Click any node.</div>
+  <div class="ov tl"><button class="ib" id="pv" onclick="tstep(-1)" aria-label="Previous case"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h3v16H5zM20 4v16L9 12z"/></svg></button><button class="ib" id="play" onclick="play()" aria-label="Play or pause"></button><button class="ib" id="nx" onclick="tstep(1)" aria-label="Next case"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 4h3v16h-3zM4 4v16l11-8z"/></svg></button><input type="range" id="tl" min="1" max="1" value="1" oninput="setPlay(false);render(false,true)" aria-label="Case timeline"><span id="tls" style="min-width:110px;text-align:right"></span></div>
+  <div class="ov" id="cap" style="display:none;left:50%;top:14px;transform:translateX(-50%);background:#10202d;color:#fff;max-width:520px;font-size:14px;z-index:5"></div><div class="ov d" id="dos"></div><div id="empty"><div><b>No network yet</b>Add cases on the Case memory page, then analyze a new case to see the links.</div></div></div></div></section>
+<section class="page" id="p-memory"><div class="mp">
+<div class="mh"><div><h1>Case memory</h1><p>Everything NetTrace remembers, stored in Hindsight and mirrored here.</p></div>
+ <div class="mtabs"><button id="mt-ov" class="on" onclick="mt('ov')">Overview</button><button id="mt-im" onclick="mt('im')">Add data</button><button id="mt-lib" onclick="mt('lib')">Case library</button><button id="mt-lr" onclick="mt('lr')">Learning</button></div></div>
+<div id="m-ov" class="mpane"><div class="stats"><div class="stat"><b id="s1">0</b><span>cases remembered</span></div><div class="stat"><b id="s2">0</b><span>entities tracked</span></div><div class="stat"><b id="s3">0</b><span>entities seen in 2+ cases</span></div><div class="stat"><b id="s4">0</b><span>investigator feedback items</span></div></div>
+ <section class="card wide"><div class="ch"><h2>Learning curve</h2><p>For each case in order: how many of its entities memory already recognised from earlier cases. It climbs as memory grows.</p></div><div class="lc" id="lc"></div></section>
+ <section class="card wide"><div class="ch"><h2>Proactive alerts</h2><p>Raised automatically when an imported case joins an existing ring. Click one to open it.</p></div><div id="al"></div></section></div>
+<div id="m-im" class="mpane" style="display:none"><section class="card wide"><div class="ch"><h2>Import your own cases</h2><p>CSV, JSON or TXT. Entities are extracted automatically when you do not supply them.</p></div>
+ <div class="steps"><div class="step"><b>1</b><div>Choose a file<br><input type="file" id="file" accept=".csv,.json,.txt" style="margin-top:6px"></div></div><div class="step"><b>2</b><div>Import<div class="row" style="margin-top:6px"><button class="p" id="imp" onclick="doImport()">Import cases</button><button onclick="tpl()">CSV template</button></div></div></div><div class="step"><b>3</b><div style="flex:1">Result<div class="bar"><b id="pb"></b></div><div class="msg" id="ist" style="margin-top:6px"></div></div></div></div></section>
+ <section class="card wide"><div class="ch"><h2>Demo data</h2><p>14 synthetic cases with a planted laundering ring, so the demo has history to remember.</p></div><div class="row" style="margin:0"><button onclick="seed()" id="bseed">Load demo cases (1 to 14)</button><button onclick="clr()">Clear graph</button></div></section></div>
+<div id="m-lib" class="mpane" style="display:none"><section class="card wide"><div class="ch"><h2>Search memory</h2><p>Direct recall from Hindsight.</p></div><div class="row" style="margin:0"><input type="text" id="rq" placeholder="e.g. Harlow Corporate Services" style="flex:1" onkeydown="if(event.key==='Enter')recall()"><button class="p" onclick="recall()" id="brq">Search</button></div><div id="rres" style="margin-top:10px"></div></section>
+ <section class="card wide"><div class="ch"><h2>All cases</h2><p>Click a row to open it on the graph.</p></div><table><thead><tr><th>Case</th><th>Date</th><th>Risk</th><th>Entities</th><th>Summary</th></tr></thead><tbody id="tb"></tbody></table></section></div>
+<div id="m-lr" class="mpane" style="display:none"><section class="card wide"><div class="ch"><h2>What NetTrace has learned</h2></div><div id="lrn"></div></section><section class="card wide"><div class="ch"><h2>Feedback log</h2><p>Every Useful or Noise verdict is retained in Hindsight.</p></div><div id="fbl"></div></section></div>
+</div></section></div>
+<button id="fab" aria-label="Ask case memory" onclick="chatT()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></button>
+<div id="chat"><header><div><b>Ask case memory</b><small>Answers come from Hindsight reflect</small></div><button onclick="chatT()" aria-label="Close">x</button></header>
+ <div id="msgs"><div class="b a">Ask me anything about past cases, shared entities, or what investigators marked useful.</div></div>
+ <div class="sug"><button onclick="send(this.textContent)">Which companies share a registered agent?</button><button onclick="send(this.textContent)">Summarize the suspected ring</button></div>
+ <div class="cin"><input type="text" id="cq" placeholder="Ask a question" onkeydown="if(event.key==='Enter')send()"><button class="p" onclick="send()">Send</button></div></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const COL={case:'#dbe7ef',people:'#4cc2e8',companies:'#f0a64a',accounts:'#9fb4c4',addresses:'#5fd18a',phones:'#c78be0',agents:'#f2d058'};
+let cid=null,memOn=true,hot=new Set(),flags=[],full={nodes:[],links:[],feedback:[]},adj={},focus=null,sel=null,last=null,timer=null;
+async function api(p,b){const r=await fetch('/api/'+p,{method:b===undefined?'GET':'POST',headers:{'Content-Type':'application/json'},body:b===undefined?undefined:JSON.stringify(b)});
+ if(!r.ok){let m=r.statusText;try{m=(await r.json()).detail||m}catch(e){}throw new Error(m)}return r.json()}
+/* routing */
+function route(){const p=(location.hash.match(/#\/(\w+)/)||[,'investigate'])[1];document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));
+ if(p==='investigate')setTimeout(()=>{fit();g.zoomToFit(400,80)},60)}
+addEventListener('hashchange',route);
+function tab(t){$('t-new').className=t==='new'?'on':'';$('t-list').className=t==='list'?'on':'';$('v-new').style.display=t==='new'?'block':'none';$('v-list').style.display=t==='list'?'block':'none';if(t==='list')renderList()}
+/* graph */
+const g=ForceGraph()($('graph')).nodeId('id').backgroundColor('#0c1822').linkColor(l=>focus&&!(focus.has(l.source.id)&&focus.has(l.target.id))?'rgba(120,150,170,.1)':hot.has(l.source.id)&&hot.has(l.target.id)?'#ff5a42':'#3d5a70')
+ .linkWidth(l=>hot.has(l.source.id)&&hot.has(l.target.id)?2:1).cooldownTicks(150).nodeCanvasObjectMode(()=>'replace').nodeCanvasObject(draw)
+ .nodePointerAreaPaint((n,c,ctx)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(n.x,n.y,10,0,6.3);ctx.fill()})
+ .onNodeHover(n=>{focus=n?nb(n.id):(sel?nb(sel.id):null);$('graph').style.cursor=n?'pointer':'default'}).onNodeClick(n=>{sel=n;focus=nb(n.id);dossier(n)}).onBackgroundClick(()=>{sel=null;focus=null;$('dos').style.display='none'});
+g.d3Force('charge').strength(-260);g.d3Force('link').distance(58);
+const nb=id=>new Set([id,...(adj[id]||[])]);
+function draw(n,c,s){const dim=focus&&!focus.has(n.id),x=n.x,y=n.y;c.globalAlpha=dim?.12:1;
+ if(n.type==='case'){c.fillStyle=hot.has(n.id)?'#ff5a42':COL.case;c.beginPath();c.arc(x,y,9,0,6.3);c.fill();c.fillStyle=hot.has(n.id)?'#fff':'#0c1822';c.font='700 8px Manrope';c.textAlign='center';c.fillText('C'+n.id.split(' ')[1],x,y+3);c.textAlign='left';c.globalAlpha=1;return}
+ const r=n.shared?6.5:4.5;if(n.shared&&hot.has(n.id)){c.fillStyle='rgba(255,90,66,.3)';c.beginPath();c.arc(x,y,15,0,6.3);c.fill()}
+ c.fillStyle=COL[n.type]||'#8695a1';c.beginPath();const t=n.type;
+ if(t==='companies')c.rect(x-r,y-r,2*r,2*r);else if(t==='accounts'){c.moveTo(x,y-r*1.35);c.lineTo(x+r*1.35,y);c.lineTo(x,y+r*1.35);c.lineTo(x-r*1.35,y)}
+ else if(t==='addresses'){c.moveTo(x,y-r*1.25);c.lineTo(x+r*1.15,y+r);c.lineTo(x-r*1.15,y+r)}else c.arc(x,y,r,0,6.3);
+ c.closePath();c.fill();if(n.shared){c.strokeStyle='#ff5a42';c.lineWidth=2.5/Math.max(s,.6);c.stroke()}
+ if((focus&&focus.has(n.id))||(hot.has(n.id)&&n.shared)||n===sel){c.font=`${11/Math.max(s,.8)}px Manrope`;const w=c.measureText(n.id).width;c.fillStyle='rgba(10,22,32,.92)';c.fillRect(x+r+2,y-6,w+6,13);c.fillStyle='#e8f1f6';c.fillText(n.id,x+r+5,y+4)}c.globalAlpha=1}
+function fit(){const e=$('graph');g.width(e.clientWidth).height(e.clientHeight)}addEventListener('resize',fit);
+const cids=()=>full.nodes.filter(n=>n.type==='case').map(n=>+n.id.split(' ')[1]).sort((a,b)=>a-b);
+async function load(f=true,anim=false){const prev=+$('tl').value,old=+$('tl').max;full=await api('graph');const ids=cids();$('tl').max=Math.max(1,ids.length);
+ if(anim&&prev>=old&&ids.length>prev){$('tl').value=ids.length-1;render(false);setTimeout(()=>{$('tl').value=ids.length;render(false,true)},650)}else{$('tl').value=ids.length;render(f)}renderList();renderMem()}
+const NODES=new Map(),ICON={play:'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',pause:'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};
+function render(f,step){const ids=cids(),k=+$('tl').value,vis=new Set(ids.slice(0,k)),vn=[];
+ full.nodes.forEach(n=>{let show=false,shared=false;if(n.type==='case')show=vis.has(+n.id.split(' ')[1]);else{const v=n.cases.filter(c=>vis.has(c)).length;show=v>0;shared=v>1}
+  if(!show)return;let o=NODES.get(n.id);if(!o){o={id:n.id};NODES.set(n.id,o)}Object.assign(o,n,{shared});vn.push(o)});
+ const keep=new Set(vn.map(n=>n.id)),seen=new Set(),links=[];full.links.forEach(l=>{const key=l.source+'|'+l.target;if(keep.has(l.source)&&keep.has(l.target)&&!seen.has(key)){seen.add(key);links.push({source:l.source,target:l.target})}});
+ const placed=vn.filter(o=>o.x!==undefined),cx=placed.length?placed.reduce((a,o)=>a+o.x,0)/placed.length:0,cy=placed.length?placed.reduce((a,o)=>a+o.y,0)/placed.length:0,jit=(m)=>(Math.random()-.5)*m;
+ vn.forEach(o=>{if(o.x!==undefined)return;const nb2=[];links.forEach(l=>{const t=l.source===o.id?l.target:l.target===o.id?l.source:null;const p=t&&NODES.get(t);if(p&&p.x!==undefined)nb2.push(p)});
+  if(nb2.length){o.x=nb2.reduce((a,p)=>a+p.x,0)/nb2.length+jit(36);o.y=nb2.reduce((a,p)=>a+p.y,0)/nb2.length+jit(36)}else{o.x=cx+jit(placed.length?90:260);o.y=cy+jit(placed.length?90:260)}});
+ if(placed.length)placed.forEach(o=>{o.fx=o.x;o.fy=o.y});  /* hold existing nodes still while new ones settle in */
+ adj={};links.forEach(l=>{(adj[l.source]??=new Set()).add(l.target);(adj[l.target]??=new Set()).add(l.source)});
+ g.graphData({nodes:vn,links});focus=null;sel=null;setTimeout(()=>vn.forEach(o=>{o.fx=undefined;o.fy=undefined}),900);
+ const lc=full.nodes.find(n=>n.id==='Case '+ids[k-1]);
+ $('empty').style.display=ids.length?'none':'grid';$('tls').textContent=ids.length?`Case ${ids[k-1]} of ${ids.length}${lc&&lc.date?' · '+lc.date:''}`:'';
+ $('gs').textContent=ids.length?`${vis.size} cases, ${vn.length-vis.size} entities, ${vn.filter(n=>n.shared).length} shared`:'No cases yet';
+ if(f)setTimeout(()=>g.zoomToFit(500,80),1200);else if(step)setTimeout(()=>g.zoomToFit(700,90),700)}
+let playing=false;
+function setPlay(v){playing=v;$('play').innerHTML=v?ICON.pause:ICON.play;if(!v&&timer){clearInterval(timer);timer=null}}
+function play(){if(playing){setPlay(false);return}const t=$('tl');if(+t.value>=+t.max){t.value=1;hot=new Set();render(false,true)}setPlay(true);
+ timer=setInterval(()=>{if(+t.value>=+t.max){setPlay(false);setTimeout(()=>g.zoomToFit(700,90),600);return}t.value=+t.value+1;render(false,true)},1200)}
+function tstep(d){setPlay(false);const t=$('tl');t.value=Math.min(+t.max,Math.max(1,+t.value+d));render(false,true)}
+function dossier(n){const d=$('dos');d.style.display='block';const X=`<button class="x" onclick="sel=null;focus=null;this.parentNode.style.display='none'">x</button>`;
+ if(n.type==='case'){const e=Object.values(n.ents||{}).flat();d.innerHTML=`${X}<h4>${esc(n.id)}</h4><div class="msg">${esc(n.date||'')} ${n.risk?`<span class="pill ${esc(n.risk)}">${esc(n.risk)}</span>`:''}</div><p>${esc(n.text||'')}</p><div class="tags">${e.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`;return}
+ const o=full.nodes.find(x=>x.id===n.id)||n,cs=o.cases.map(c=>full.nodes.find(x=>x.id==='Case '+c)).filter(Boolean),rel=new Set();cs.forEach(c=>full.links.forEach(l=>{if(l.source===c.id&&l.target!==n.id)rel.add(l.target)}));
+ d.innerHTML=`${X}<h4>${esc(n.id)}</h4><div class="msg">${esc(n.type.replace(/s$/,''))} · appears in ${o.cases.length} case${o.cases.length>1?'s':''}${o.cases.length>1?' (repeat link)':''}</div>
+ ${cs.map(c=>`<div class="cs"><b>${esc(c.id)}</b> ${esc(c.date||'')}<br>${esc((c.text||'').replace(/^\[[^\]]*\]\s*/,'').slice(0,170))}...</div>`).join('')}<h3>Connected entities</h3><div class="tags">${[...rel].slice(0,10).map(r=>`<span class="tag">${esc(r)}</span>`).join('')||'none'}</div>
+ <div class="row"><button onclick='chatAbout(${JSON.stringify(n.id).replace(/'/g,"&#39;")})'>Ask memory about this</button></div>`}
+function selectCase(id){id=+id;const ids=cids(),idx=ids.indexOf(id)+1;if(idx&&+$('tl').value<idx){$('tl').value=idx;render(false)}
+ const o=full.nodes.find(x=>x.id==='Case '+id);if(!o)return;document.querySelectorAll('.li').forEach(e=>e.classList.toggle('on',+e.dataset.id===id));
+ const ents=Object.values(o.ents||{}).flat(),rel=new Set();ents.forEach(e=>{const nd=full.nodes.find(x=>x.id===e);(nd?nd.cases:[]).forEach(c=>{if(c!==id)rel.add(c)})});
+ $('cdet').innerHTML=`<section class="card" style="margin-bottom:12px"><h2>${esc(o.id)} ${o.risk?`<span class="pill ${esc(o.risk)}">${esc(o.risk)}</span>`:''}</h2><div class="msg">${esc(o.date||'')}</div><p style="margin:8px 0">${esc((o.text||'').replace(/^\[[^\]]*\]\s*/,''))}</p><div class="tags">${ents.map(e=>`<span class="tag">${esc(e)}</span>`).join('')}</div>${rel.size?`<h3>Linked cases (shared entities)</h3><div class="tags">${[...rel].sort((x,y)=>x-y).map(c=>`<button onclick="selectCase(${c})">Case ${c}</button>`).join('')}</div>`:''}</section>`;
+ const n=g.graphData().nodes.find(x=>x.id===o.id);if(!n)return;sel=n;focus=nb(n.id);hot=new Set([n.id,...(adj[n.id]||[])]);dossier(n);
+ setTimeout(()=>{const m=g.graphData().nodes.find(x=>x.id===o.id);if(m&&m.x!=null){g.centerAt(m.x,m.y,500);g.zoom(2,500)}},60)}
+function renderList(){const q=($('lq')?.value||'').toLowerCase(),cs=full.nodes.filter(n=>n.type==='case').sort((a,b)=>+b.id.split(' ')[1]-+a.id.split(' ')[1]).filter(n=>!q||JSON.stringify(n).toLowerCase().includes(q));
+ $('cn').textContent=`(${full.nodes.filter(n=>n.type==='case').length})`;
+ $('list').innerHTML=cs.map(n=>{const i=n.id.split(' ')[1];return`<button class="li" data-id="${i}" onclick="selectCase(${i})"><b>${esc(n.id)}</b> <span class="msg">${esc(n.date||'')}</span> ${n.risk?`<span class="pill ${esc(n.risk)}">${esc(n.risk)}</span>`:''}<small>${esc((n.text||'').replace(/^\[[^\]]*\]\s*/,'').slice(0,110))}...</small></button>`}).join('')||'<p class="msg">No cases yet. Add some on the Case memory page.</p>'}
+function renderMem(){const cs=full.nodes.filter(n=>n.type==='case'),es=full.nodes.filter(n=>n.type!=='case');
+ $('s1').textContent=cs.length;$('s2').textContent=es.length;$('s3').textContent=es.filter(n=>n.cases.length>1).length;$('s4').textContent=(full.feedback||[]).length;
+ $('tb').innerHTML=cs.sort((a,b)=>+a.id.split(' ')[1]-+b.id.split(' ')[1]).map(n=>{const i=n.id.split(' ')[1];return`<tr class="c" onclick="openCase(${i})"><td><b>${esc(n.id)}</b></td><td>${esc(n.date||'')}</td><td>${n.risk?`<span class="pill ${esc(n.risk)}">${esc(n.risk)}</span>`:'<span class="msg">imported</span>'}</td><td>${Object.values(n.ents||{}).flat().length}</td><td>${esc((n.text||'').replace(/^\[[^\]]*\]\s*/,'').slice(0,120))}...</td></tr>`}).join('')||'<tr><td colspan="5" class="msg">No cases in memory yet.</td></tr>';
+ $('fbl').innerHTML=(full.feedback||[]).map(f=>`<div class="mem">${esc(f.text)}</div>`).join('')||'<p class="msg">No feedback yet. Mark red flags Useful or Noise after analyzing a case.</p>';extras()}
+function extras(){const cs=full.nodes.filter(n=>n.type==='case').sort((a,b)=>+a.id.split(' ')[1]-+b.id.split(' ')[1]),es=full.nodes.filter(n=>n.type!=='case');
+ const v=cs.map(c=>{const i=+c.id.split(' ')[1];return[i,es.filter(e=>e.cases.includes(i)&&Math.min(...e.cases)<i).length]}),mx=Math.max(1,...v.map(x=>x[1]));
+ $('lc').innerHTML=v.map(([i,n])=>`<div>${n}<i style="height:${n/mx*140}px"></i>C${i}</div>`).join('')||'<p class="msg">No cases yet.</p>';
+ const al=full.alerts||[];$('al').innerHTML=al.slice().reverse().map(a=>`<div class="al" onclick="openCase(${a.case_id})"><b>Case ${a.case_id}</b> joined a ring of ${a.cases.length} cases<small style="display:block;color:var(--mute)">via ${a.shared.slice(0,3).map(esc).join(', ')}</small></div>`).join('')||'<p class="msg">No alerts yet. Import cases that connect to existing ones (try demo_cases.csv) to see proactive alerts.</p>';
+ $('bdg').innerHTML=al.length?`<span class="bdg">${al.length}</span>`:'';
+ const fb=(full.feedback||[]).filter(f=>f.useful!==undefined),u=fb.filter(f=>f.useful).length;
+ $('lrn').innerHTML=`<p style="margin:0">Investigator feedback: <b>${u}</b> useful, <b>${fb.length-u}</b> noise. Every analysis weighs red flags by this history.</p>`}
+function openCase(i){location.hash='#/investigate';tab('list');setTimeout(()=>selectCase(i),250)}
+/* status + actions */
+async function health(){try{const h=await api('health'),set=(i,ok,t)=>{$(i).className='chip '+(ok?'ok':'bad');$(i).lastChild.textContent=t};
+ set('c-h',h.hindsight.ok,h.hindsight.ok?'Hindsight connected':'Hindsight offline');set('c-g',h.groq,h.groq?'Groq ready':'Groq key missing');set('c-b',h.band,h.band?'Band configured':'Band not set');
+ $('c-h').title=h.hindsight.ok?h.hindsight.url+' / bank '+h.hindsight.bank:h.hindsight.error;if(!h.hindsight.ok)msg(h.hindsight.error,1)}catch(e){msg(e.message,1)}}
+function msg(t,e){$('st').textContent=t||'';$('st').className='msg'+(e?' err':'')}
+function setMem(v){memOn=v;$('m1').className=v?'on':'';$('m0').className=v?'':'on'}
+async function demo(){$('txt').value=(await api('demo')).narrative}
+async function seed(){$('bseed').disabled=true;$('ist').textContent='Retaining 14 demo cases in Hindsight...';try{await api('seed',{});$('ist').textContent='Demo cases loaded. Hindsight may need a minute to finish processing.';hot=new Set();await load()}catch(e){$('ist').textContent='Seed failed: '+e.message}$('bseed').disabled=false}
+async function clr(){if(!confirm('Clear the local case graph? Memories already retained in Hindsight are not deleted.'))return;await api('reset',{});$('out').innerHTML='';hot=new Set();await load()}
+function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);f='';if(r.some(x=>x.trim()))rows.push(r);r=[]}else f+=c}r.push(f);if(r.some(x=>x.trim()))rows.push(r);return rows}
+function toCases(name,t){if(/\.json$/i.test(name)){const a=JSON.parse(t);return(Array.isArray(a)?a:a.cases||[]).map(x=>({narrative:x.narrative||x.description||x.text||x.summary,date:x.date,entities:x.entities}))}
+ if(/\.csv$/i.test(name)){const[h,...rs]=parseCSV(t),ix=n=>h.findIndex(x=>x.trim().toLowerCase()===n),col=(r,n)=>ix(n)>=0?(r[ix(n)]||'').trim():'';
+  return rs.map(r=>{const e={};let any=false;['people','companies','accounts','addresses','phones','agents'].forEach(k=>{const v=col(r,k);if(v){e[k]=v.split(';').map(s=>s.trim()).filter(Boolean);any=true}});
+   return{narrative:col(r,'narrative')||col(r,'description')||col(r,'text')||col(r,'summary'),date:col(r,'date')||undefined,entities:any?e:null}})}
+ return t.split(/\n\s*\n/).map(s=>({narrative:s.trim()}))}
+async function doImport(){const f=$('file').files[0];if(!f){$('ist').textContent='Choose a file first';return}$('imp').disabled=true;
+ try{const cs=toCases(f.name,await f.text()).filter(c=>c.narrative);if(!cs.length)throw new Error('No cases found. Check the column names (narrative, date).');let ok=0,bad=0,dup=0;
+  for(let i=0;i<cs.length;i++){$('ist').textContent=`Importing case ${i+1} of ${cs.length}...`;$('pb').style.width=(i/cs.length*100)+'%';try{(await api('import_case',cs[i])).duplicate?dup++:ok++}catch(e){bad++;$('ist').textContent='Error: '+e.message}}
+  $('pb').style.width='100%';$('ist').textContent=`Imported ${ok} case${ok!==1?'s':''}${dup?`, ${dup} duplicates skipped`:''}${bad?`, ${bad} failed`:''}. They are now in Hindsight and the graph.`;await load()}catch(e){$('ist').textContent=e.message}$('imp').disabled=false}
+function tpl(){const b=new Blob(['date,narrative,people,companies,accounts,addresses,phones,agents\n2026-11-02,"Acme Ltd (acct ACC-1) made six cash deposits of $9,400 then wired funds offshore.",Jane Roe,Acme Ltd,ACC-1,"1 Harbour Rd, Valletta",+356 2100 0000,Harlow Corporate Services\n2026-11-09,"Plain narrative only: entities will be extracted automatically.",,,,,,\n'],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='nettrace_cases_template.csv';a.click()}
+async function recall(){const q=$('rq').value.trim();if(!q)return;$('brq').disabled=true;$('rres').innerHTML='<div class="msg">Searching Hindsight...</div>';
+ try{const r=(await api('recall',{question:q})).results;$('rres').innerHTML=r.map(m=>`<div class="mem">${esc(m)}</div>`).join('')||'<div class="msg">Nothing recalled yet. If you just imported cases, wait a minute.</div>'}catch(e){$('rres').innerHTML=`<div class="msg err">${esc(e.message)}</div>`}$('brq').disabled=false}
+/* analyze */
+async function run(cmp){const t=$('txt').value.trim();if(!t){msg('Paste or load a case first',1);return}$('go').disabled=$('cmpb').disabled=true;msg(cmp?'Running with and without memory...':'Analyzing...');
+ try{let r,off=null;if(cmp){[off,r]=await Promise.all([api('case',{narrative:t,memory_on:false,persist:false}),api('case',{narrative:t,memory_on:true})])}else r=await api('case',{narrative:t,memory_on:memOn});
+  cid=r.case_id;last=r;const rg=r.ring;await load(false,true);hot=new Set(['Case '+r.case_id,...Object.values(r.entities).flat(),...(rg?rg.shared.concat(rg.cases.map(c=>'Case '+c)):[])]);show(r,off);msg('')}
+ catch(e){msg('Failed: '+e.message,1)}$('go').disabled=$('cmpb').disabled=false}
+function show(r,off){const a=r.analysis,L=a.links||[],GL=r.graph_links||[],rg=r.ring;flags=a.red_flags||[];
+ const ents=Object.entries(r.entities).flatMap(([k,v])=>(v||[]).map(x=>`<span class="tag" title="${k}">${esc(x)}</span>`)).join('');
+ const ring=rg&&rg.cases.length>2?`<div class="rb"><b style="font-family:Sora">Suspected ring</b><small>${rg.cases.length} linked cases through ${rg.shared.length} shared entities</small><button onclick="focusRing()">Show on graph</button><button onclick="report()">Export report</button></div>`:'';
+ const cmp=off?`<div class="cmp"><span></span><span class="h">Memory off</span><span class="h">Memory on</span><b>Risk</b><span>${esc(off.analysis.risk)}</span><span>${esc(a.risk)}</span><b>Confidence</b><span>${esc(off.analysis.confidence)}%</span><span>${esc(a.confidence)}%</span><b>Links found</b><span>${(off.analysis.links||[]).length}</span><span>${Math.max(L.length,GL.length)}</span></div>`:'';
+ $('out').innerHTML=ring+`<section class="card res ${esc(a.risk)}" style="margin-top:${ring?14:0}px"><h2>Case ${r.case_id} <span class="pill ${esc(a.risk)}">${esc(a.risk)} risk</span></h2>${cmp}
+ <div>${esc(a.confidence)}% confidence</div><div class="meter"><b style="width:${Math.min(100,+a.confidence||0)}%"></b></div>
+ <div class="rt"><button class="on" id="rb-s" onclick="rtab('s')">Summary</button><button id="rb-l" onclick="rtab('l')">Links<i>${GL.length+L.length}</i></button><button id="rb-f" onclick="rtab('f')">Red flags<i>${flags.length}</i></button><button id="rb-d" onclick="rtab('d')">Details</button></div>
+ <div class="rp" id="rp-s"><p>${esc(a.summary)}</p>${a.learning_note?`<div class="note"><b>How memory changed this answer:</b> ${esc(a.learning_note)}</div>`:''}<h3>Next steps</h3><ul style="margin:0;padding-left:18px">${(a.next_steps||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>
+ <div class="rp" id="rp-l" style="display:none"><h3 style="margin-top:0">${GL.length?'Confirmed repeat entities':'No repeat entities found'}</h3>${GL.map(x=>`<div class="link g"><b>${esc(x.entity)}</b> already in Cases ${x.past_cases.join(', ')}<small>${esc(x.outcomes.join(' / '))}</small></div>`).join('')}
+  ${L.length?'<h3>Agent reasoning</h3>':''}${L.map(l=>`<div class="link"><b>${esc(l.entity)}</b> matches Case ${esc(l.past_case)}<small>${esc(l.why)}</small></div>`).join('')}</div>
+ <div class="rp" id="rp-f" style="display:none"><p class="msg">Mark each flag. Your verdicts are stored in Hindsight and shape future analyses.</p>${flags.map((f,i)=>`<div class="flag"><span>${esc(f)}</span><button onclick="fb(${i},true)">Useful</button><button onclick="fb(${i},false)">Noise</button></div>`).join('')}</div>
+ <div class="rp" id="rp-d" style="display:none"><h3 style="margin-top:0">Entities found</h3><div class="tags">${ents}</div><h3>Memory used (${r.recalled.length})</h3>${r.recalled.map(m=>`<div class="mem">${esc(m)}</div>`).join('')||'<div class="mem">Memory was off or empty.</div>'}</div></section>`}
+function rtab(t){['s','l','f','d'].forEach(k=>{$('rp-'+k).style.display=k===t?'block':'none';$('rb-'+k).className=k===t?'on':''})}
+function focusRing(){const rg=last&&last.ring;if(!rg)return;hot=new Set([...rg.shared,...rg.cases.map(c=>'Case '+c)]);focus=new Set(hot);sel=null;g.zoomToFit(700,90,n=>hot.has(n.id))}
+function report(){const r=last,a=r.analysis,w=open('','_blank');w.document.write(`<title>NetTrace report Case ${r.case_id}</title><body style="font:15px/1.5 Georgia,serif;max-width:720px;margin:30px auto"><h1>NetTrace evidence report: Case ${r.case_id}</h1><p><b>Risk:</b> ${esc(a.risk)} (${esc(a.confidence)}% confidence)</p><p>${esc(a.summary)}</p>
+ <h2>Suspected ring</h2><p>Cases: ${r.ring.cases.join(', ')}<br>Shared entities: ${r.ring.shared.map(esc).join('; ')}</p><h2>Repeat entities</h2><ul>${(r.graph_links||[]).map(x=>`<li>${esc(x.entity)}: Cases ${x.past_cases.join(', ')} (${esc(x.outcomes.join(' / '))})</li>`).join('')}</ul>
+ <h2>Red flags</h2><ul>${(a.red_flags||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h2>Recommended next steps</h2><ul>${(a.next_steps||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p style="color:#666">Generated by NetTrace using Hindsight case memory.</p><script>setTimeout(()=>print(),300)<\/script></body>`);w.document.close()}
+async function fb(i,u){try{await api('feedback',{case_id:cid,flag:flags[i],useful:u});msg('Feedback retained in Hindsight');load(false)}catch(e){msg(e.message,1)}}
+/* chat widget */
+function chatT(){$('chat').classList.toggle('on');if($('chat').classList.contains('on'))$('cq').focus()}
+function chatAbout(id){if(!$('chat').classList.contains('on'))chatT();send(`What do we know about ${id}, and which cases and investigator feedback involve it?`)}
+async function send(t){const i=$('cq'),q=(t||i.value).trim();if(!q)return;i.value='';const m=$('msgs');m.insertAdjacentHTML('beforeend',`<div class="b u">${esc(q)}</div><div class="b a" id="typ">Thinking...</div>`);m.scrollTop=m.scrollHeight;
+ try{$('typ').textContent=(await api('reflect',{question:q})).answer}catch(e){$('typ').textContent='Error: '+e.message}$('typ').removeAttribute('id');m.scrollTop=m.scrollHeight}
+function mt(t){['ov','im','lib','lr'].forEach(k=>{$('m-'+k).style.display=k===t?'block':'none';$('mt-'+k).className=k===t?'on':''})}
+async function guided(){const cap=$('cap'),w=ms=>new Promise(r=>setTimeout(r,ms)),say=async(t,ms=2800)=>{cap.style.display='block';cap.textContent=t;await w(ms)};
+ location.hash='#/investigate';tab('new');try{if(!cids().length){await say('Loading 14 historical cases into Hindsight memory...',600);await seed()}
+ await say('The bank has 14 closed cases. Watch the network build up.');$('tl').value=1;render(false);hot=new Set();for(let i=2;i<=+$('tl').max;i++){$('tl').value=i;render(false);await w(450)}
+ await say('A new case arrives. On its own it looks like one company making cash deposits.');await demo();await say('Now analyzing with memory off, then on...',1500);await run(true);
+ await say('Memory links it to earlier cases through a shared registered agent, address and phone. Click any red node for its dossier.',4500)}catch(e){await say('Guided demo stopped: '+e.message,3000)}cap.style.display='none'}
+(function(){const sp=$('split');let d=false;sp.addEventListener('mousedown',()=>{d=true;document.body.style.userSelect='none'});
+ addEventListener('mousemove',e=>{if(!d)return;const x=Math.min(Math.max(e.clientX-224,380),innerWidth-224-420);document.querySelector('.inv').style.setProperty('--lw',x+'px');fit()});
+ addEventListener('mouseup',()=>{if(d){d=false;document.body.style.userSelect='';g.zoomToFit(300,80)}})})();
+function togglePanel(){const c=document.querySelector('.inv').classList.toggle('col');$('ptog').textContent=c?'Show panel':'Hide panel';setTimeout(()=>{fit();g.zoomToFit(400,80)},60)}
+setPlay(false);route();fit();load();health();setInterval(health,20000);
+</script></body></html>
